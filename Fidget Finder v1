@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" /> 
+  <title>Fidget List — 120+ Fidgets</title>
+  <style>
+    :root{
+      --bg:#f6f7f9; --card:#fff; --text:#0b1220; --muted:#556;
+      --accent:#2b7a78; --accent2:#2b6cb0; --radius:12px; font-family:Inter,sans-serif;
+    }
+    body{margin:0;background:var(--bg);color:var(--text);}
+    .app{max-width:1200px;margin:20px auto;padding:20px;}
+    header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:16px;}
+    .searchbar{display:flex;gap:8px;align-items:center;background:var(--card);padding:6px;border-radius:10px;}
+    .searchbar input{border:none;outline:none;background:transparent;font-size:1rem;width:220px;}
+    .categories{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+    .cat-btn{padding:6px 10px;border-radius:999px;border:1px solid rgba(0,0,0,0.1);background:transparent;cursor:pointer;}
+    .cat-btn.active{background:var(--accent);color:#fff;border-color:transparent;}
+    .toggle-fav{margin-left:8px;padding:6px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.1);background:transparent;cursor:pointer;}
+    .toggle-fav.active{background:#ff3b3b;color:#fff;}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
+    .card{background:var(--card);border-radius:var(--radius);padding:12px;box-shadow:0 3px 10px rgba(0,0,0,0.05);display:flex;gap:10px;align-items:flex-start;}
+    .card img{width:64px;height:64px;border-radius:10px;flex:0 0 64px;object-fit:cover;background:#eee;}
+    .card h3{margin:0;font-size:1.05rem;}
+    .card p{margin:6px 0 0 0;color:var(--muted);font-size:0.9rem;}
+    .favorite-btn{background:transparent;border:0;color:var(--muted);cursor:pointer;font-size:1.2rem;}
+    .favorite-btn.faved{color:#ff3b3b;}
+    .selected-panel{background:linear-gradient(180deg, rgba(43,122,120,0.04), transparent);padding:10px;border-radius:10px;margin-top:10px;}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>🧩 Fidget List</h1>
+    <div class="searchbar">
+      <input type="search" id="search" placeholder="Search fidgets...">
+    </div>
+  </header>
+
+  <div class="categories" id="categoryButtons">
+    <button class="cat-btn active" data-category="all">All</button>
+    <button class="cat-btn" data-category="tactile">Tactile</button>
+    <button class="cat-btn" data-category="visual">Visual</button>
+    <button class="cat-btn" data-category="auditory">Auditory</button>
+    <button class="cat-btn" data-category="motion">Motion</button>
+    <button class="cat-btn" data-category="chewable">Chewable</button>
+    <button class="cat-btn" data-category="proprioceptive">Proprioceptive</button>
+    <button class="cat-btn" data-category="hand-strength">Hand Strength</button>
+    <button class="cat-btn" data-category="visual-fidget">Visual Fidget</button>
+    <button class="toggle-fav" id="toggleFavorites">❤️ Show Favorites Only</button>
+  </div>
+
+  <div class="selected-panel" id="selectedPanel">
+    No fidget selected yet.
+  </div>
+
+  <div class="grid" id="fidgetGrid"></div>
+</div>
+
+<script>
+  const fidgets = [
+    // --- Tactile (~20) ---
+    {id:"f1", name:"Pop It", desc:"Soft silicone bubbles for tactile stimulation.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/5/59/Pop_it_fidget_toy.jpg"},
+    {id:"f2", name:"Tangle Toy", desc:"Twistable plastic links for hands.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/4/4b/Tangle_toy.jpg"},
+    {id:"f3", name:"Fidget Cube", desc:"Buttons, switches, rollers for fidgeting.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/2/24/Fidget_cube_toy.jpg"},
+    {id:"f4", name:"Koosh Ball", desc:"Soft rubber strings to squeeze and throw.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/9/90/Koosh_ball.jpg"},
+    {id:"f5", name:"Spiky Sensory Ball", desc:"Textured ball for tactile exploration.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/d/d3/Spiky_ball.jpg"},
+    {id:"f6", name:"Mini Pop Tubes", desc:"Stretchable tubes to pull and snap.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/e/e3/Stretch_tube_toy.jpg"},
+    {id:"f7", name:"Squishy Animal Toy", desc:"Soft animal shaped fidget.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/4/46/Squishy_toy.jpg"},
+    {id:"f8", name:"Textured Roller", desc:"Roll across hands for tactile input.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/3/31/Textured_roller_toy.jpg"},
+    {id:"f9", name:"Stretchy String", desc:"Pull and stretch for hand stimulation.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/7/7c/Stretch_string_toy.jpg"},
+    {id:"f10", name:"Sensory Bracelet", desc:"Textured bracelet to manipulate.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/a/a7/Silicone_teething_bracelet.jpg"},
+    {id:"f11", name:"Wacky Tracks", desc:"Bendable tracks for tactile manipulation.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/8/84/Wacky_tracks_toy.jpg"},
+    {id:"f12", name:"Stretchy Snake", desc:"Twistable long toy.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/3/34/Wacky_snake_toy.jpg"},
+    {id:"f13", name:"Gel Sensory Ball", desc:"Soft gel-filled ball to squeeze.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/e/ef/Sensory_gel_ball.jpg"},
+    {id:"f14", name:"Bubble Wrap Sheet", desc:"Pop the bubbles for stress relief.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/9/9d/Bubble_wrap_closeup.jpg"},
+    {id:"f15", name:"Tactile Keychain", desc:"Fidget keychain for hands.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/1/14/Fidget_keychain.jpg"},
+    {id:"f16", name:"Pop Tube Mini", desc:"Small stretchy tube.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/e/e3/Stretch_tube_toy.jpg"},
+    {id:"f17", name:"Finger Roller", desc:"Small roller for fingertip input.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/3/31/Textured_roller_toy.jpg"},
+    {id:"f18", name:"Button Pusher", desc:"Tactile button pushing toy.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/b/b5/Ballpoint_pen_button.jpg"},
+    {id:"f19", name:"Mini Squeeze Toy", desc:"Tiny squeezable toy for pocket use.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/4/46/Squishy_toy.jpg"},
+    {id:"f20", name:"Link Fidget", desc:"Interlocking fidget links to twist.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/4/4b/Tangle_toy.jpg"},
+
+    // --- Motion (~15) ---
+    {id:"f21", name:"Fidget Spinner", desc:"Spinning motion for focus and calming.", category:"motion", img:"https://upload.wikimedia.org/wikipedia/commons/6/6a/Fidget_spinner_2017.jpg"},
+    {id:"f22", name:"Spin Top", desc:"Classic spinning toy.", category:"motion", img:"https://upload.wikimedia.org/wikipedia/commons/0/06/Spinning_top_toy.jpg"},
+    {id:"f23", name:"Spinning Disc", desc:"Smooth spinning for motion stimulation.", category:"motion", img:"https://upload.wikimedia.org/wikipedia/commons/d/d0/Spinning_disc_toy.jpg"},
+    {id:"f24", name:"Finger Gyroscope", desc:"Spin for fidgeting.", category:"motion", img:"https://upload.wikimedia.org/wikipedia/commons/4/4b/Gyroscope_toy.jpg"},
+    {id:"f25", name:"Rolling Drum", desc:"Spin drum for motion.", category:"motion", img:"https://upload.wikimedia.org/wikipedia/commons/2/29/Drum_toy.jpg"},
+    {id:"f26", name:"Rainbow Rollers", desc:"Rolling cylinder with colorful beads.", category:"motion", img:"https://upload.wikimedia.org/wikipedia/commons/0/0e/Rainbow_roller_toy.jpg"},
+    {id:"f27", name:"Motion Ball", desc:"Bounce and roll for motion.", category:"motion", img:"https://upload.wikimedia.org/wikipedia/commons/f/fd/Stress_ball.jpg"},
+    {id:"f28", name:"Gyro Ball", desc:"Spin for hand exercise.", category:"motion", img:"https://upload.wikimedia.org/wikipedia/commons/1/17/Gyro_ball_toy.jpg"},
+    {id:"f29", name:"Spiral Spinner", desc:"Twist and spin.", category:"motion", img:"https://upload.wikimedia.org/wikipedia/commons/2/20/Spiral_spinner_toy.jpg"},
+    {id:"f30", name:"Mini Spinner", desc:"Compact spinning fidget.", category:"motion", img:"https://upload.wikimedia.org/wikipedia/commons/6/6a/Fidget_spinner_2017.jpg"},
+    {id:"f31", name:"Hand Spinner Micro", desc:"Tiny spinner for fingers.", category:"motion", img:"https://upload.wikimedia.org/wikipedia/commons/6/6a/Fidget_spinner_2017.jpg"},
+    {id:"f32", name:"Rolling Cylinder", desc:"Roll toy for motion tactile input.", category:"motion", img:"https://upload.wikimedia.org/wikipedia/commons/0/0e/Rainbow_roller_toy.jpg"},
+    {id:"f33", name:"Spinning Ring", desc:"Ring that spins on finger.", category:"motion", img:"https://upload.wikimedia.org/wikipedia/commons/8/86/Fidget_ring.jpg"},
+    {id:"f34", name:"Tilt Ball", desc:"Small ball that tilts & rolls.", category:"motion", img:"https://upload.wikimedia.org/wikipedia/commons/f/fd/Stress_ball.jpg"},
+    {id:"f35", name:"On-the-go Spinner", desc:"Pocket motion toy.", category:"motion", img:"https://upload.wikimedia.org/wikipedia/commons/6/6a/Fidget_spinner_2017.jpg"},
+
+    // --- Visual (~15) ---
+    {id:"f36", name:"Liquid Motion Timer", desc:"Watch colored liquid droplets move slowly.", category:"visual", img:"https://upload.wikimedia.org/wikipedia/commons/4/4a/Liquid_motion_timer.jpg"},
+    {id:"f37", name:"Mini Zen Garden", desc:"Rake sand to relax visually.", category:"visual", img:"https://upload.wikimedia.org/wikipedia/commons/e/e5/Zengarden_sand.jpg"},
+    {id:"f38", name:"Bubble Tube", desc:"Liquid bubbles for visual stimulation.", category:"visual", img:"https://upload.wikimedia.org/wikipedia/commons/3/3b/Bubble_tube_toy.jpg"},
+    {id:"f39", name:"Kaleidoscope Tube", desc:"Visual spinning patterns.", category:"visual", img:"https://upload.wikimedia.org/wikipedia/commons/8/8f/Kaleidoscope_toy.jpg"},
+    {id:"f40", name:"LED Spin Ball", desc:"Glow in motion ball.", category:"visual", img:"https://upload.wikimedia.org/wikipedia/commons/5/5c/LED_ball_toy.jpg"},
+    {id:"f41", name:"Rainbow Spiral", desc:"Visual twisting fidget.", category:"visual", img:"https://upload.wikimedia.org/wikipedia/commons/9/91/Plastic_slinky.jpg"},
+    {id:"f42", name:"Puzzle Ball", desc:"Manipulate ball with puzzle pieces.", category:"visual", img:"https://upload.wikimedia.org/wikipedia/commons/b/bb/Perplexus_puzzle_ball.jpg"},
+    {id:"f43", name:"Puzzle Cube", desc:"Twist to solve puzzle.", category:"visual", img:"https://upload.wikimedia.org/wikipedia/commons/a/a6/Rubik%27s_Cube_scrambled.jpg"},
+    {id:"f44", name:"Rolling Ball Maze", desc:"Manipulate ball through maze.", category:"visual", img:"https://upload.wikimedia.org/wikipedia/commons/2/28/Labyrinth_maze_toy.jpg"},
+    {id:"f45", name:"Color Wheel Spinner", desc:"Spin to watch color blends.", category:"visual", img:"https://upload.wikimedia.org/wikipedia/commons/0/0f/Rainbow_spinner.jpg"},
+    {id:"f46", name:"Prism Viewer", desc:"Watch shapes & colors change.", category:"visual", img:"https://upload.wikimedia.org/wikipedia/commons/8/8f/Kaleidoscope_toy.jpg"},
+    {id:"f47", name:"Light Tube", desc:"Soft glow for visual calm.", category:"visual", img:"https://upload.wikimedia.org/wikipedia/commons/5/5c/LED_ball_toy.jpg"},
+    {id:"f48", name:"Color Bead Roller", desc:"Watch beads move and shimmer.", category:"visual", img:"https://upload.wikimedia.org/wikipedia/commons/0/0e/Rainbow_roller_toy.jpg"},
+    {id:"f49", name:"Mini Lava Flow", desc:"Small liquid motion device.", category:"visual", img:"https://upload.wikimedia.org/wikipedia/commons/4/4a/Liquid_motion_timer.jpg"},
+    {id:"f50", name:"Mirror Spinner", desc:"Reflective spinning toy.", category:"visual", img:"https://upload.wikimedia.org/wikipedia/commons/9/91/Plastic_slinky.jpg"},
+
+    // --- Auditory (~10) ---
+    {id:"f51", name:"Rain Stick Mini", desc:"Soft rain-like sound.", category:"auditory", img:"https://upload.wikimedia.org/wikipedia/commons/5/57/Rainstick.jpg"},
+    {id:"f52", name:"Noise Putty", desc:"Squeezing putty with auditory effect.", category:"auditory", img:"https://upload.wikimedia.org/wikipedia/commons/5/52/Noise_putty_toy.jpg"},
+    {id:"f53", name:"Clicker Pen", desc:"Clicking mechanism for auditory feedback.", category:"auditory", img:"https://upload.wikimedia.org/wikipedia/commons/b/b5/Ballpoint_pen_button.jpg"},
+    {id:"f54", name:"Mini Rainmaker", desc:"Shake for sound.", category:"auditory", img:"https://upload.wikimedia.org/wikipedia/commons/f/f2/Mini_rainmaker_toy.jpg"},
+    {id:"f55", name:"Wind Chimes Toy", desc:"Soft chime sounds.", category:"auditory", img:"https://upload.wikimedia.org/wikipedia/commons/3/33/Wind_chimes_toy.jpg"},
+    {id:"f56", name:"Clack Ball", desc:"Small clacking beads inside.", category:"auditory", img:"https://upload.wikimedia.org/wikipedia/commons/5/57/Rainstick.jpg"},
+    {id:"f57", name:"Shake Tube", desc:"Gentle shaking sound.", category:"auditory", img:"https://upload.wikimedia.org/wikipedia/commons/f/f2/Mini_rainmaker_toy.jpg"},
+    {id:"f58", name:"Bead Rattle", desc:"Rattle for focus and calm.", category:"auditory", img:"https://upload.wikimedia.org/wikipedia/commons/3/33/Wind_chimes_toy.jpg"},
+    {id:"f59", name:"Click Disc", desc:"Clicking disc toy.", category:"auditory", img:"https://upload.wikimedia.org/wikipedia/commons/b/b5/Ballpoint_pen_button.jpg"},
+    {id:"f60", name:"Soft Bell", desc:"Tiny bell for soft sound.", category:"auditory", img:"https://upload.wikimedia.org/wikipedia/commons/3/33/Wind_chimes_toy.jpg"},
+
+    // --- Chewable (~10) ---
+    {id:"f61", name:"Chewelry Necklace", desc:"Safe chewable necklace for oral sensory.", category:"chewable", img:"https://upload.wikimedia.org/wikipedia/commons/f/f5/Silicone_teething_necklace.jpg"},
+    {id:"f62", name:"Chewable Pencil Top", desc:"Safe chewing on pencil for oral sensory.", category:"chewable", img:"https://upload.wikimedia.org/wikipedia/commons/7/77/Pencil_topper_chew.jpg"},
+    {id:"f63", name:"Chewable Bracelet", desc:"Safe chewing on wearable accessory.", category:"chewable", img:"https://upload.wikimedia.org/wikipedia/commons/a/a7/Silicone_teething_bracelet.jpg"},
+    {id:"f64", name:"Chewy Pencil Topper", desc:"Chewable pencil accessory.", category:"chewable", img:"https://upload.wikimedia.org/wikipedia/commons/7/77/Pencil_topper_chew.jpg"},
+    {id:"f65", name:"Chewable Keychain", desc:"Chewable fidget for on-the-go.", category:"chewable", img:"https://upload.wikimedia.org/wikipedia/commons/1/14/Fidget_keychain.jpg"},
+    {id:"f66", name:"Chew Tube", desc:"Small chew tube for fingers.", category:"chewable", img:"https://upload.wikimedia.org/wikipedia/commons/a/a7/Silicone_teething_bracelet.jpg"},
+    {id:"f67", name:"Chewable Block", desc:"Chunky chewable toy.", category:"chewable", img:"https://upload.wikimedia.org/wikipedia/commons/f/f5/Silicone_teething_necklace.jpg"},
+    {id:"f68", name:"Molar Chew", desc:"Thick textured chew for heavy chewers.", category:"chewable", img:"https://upload.wikimedia.org/wikipedia/commons/7/77/Pencil_topper_chew.jpg"},
+    {id:"f69", name:"Chewable Clip", desc:"Attachable chew toy.", category:"chewable", img:"https://upload.wikimedia.org/wikipedia/commons/1/14/Fidget_keychain.jpg"},
+    {id:"f70", name:"Chewable Ring", desc:"Ring-shaped chewie.", category:"chewable", img:"https://upload.wikimedia.org/wikipedia/commons/a/a7/Silicone_teething_bracelet.jpg"},
+
+    // --- Proprioceptive (~10) ---
+    {id:"f71", name:"Squeeze Tube", desc:"Provides resistance for hands.", category:"proprioceptive", img:"https://upload.wikimedia.org/wikipedia/commons/e/e3/Stretch_tube_toy.jpg"},
+    {id:"f72", name:"Weighted Lap Pad", desc:"Provides calming deep pressure.", category:"proprioceptive", img:"https://upload.wikimedia.org/wikipedia/commons/2/23/Weighted_blanket.jpg"},
+    {id:"f73", name:"Stretchy Band", desc:"Hand exercise band for proprioception.", category:"proprioceptive", img:"https://upload.wikimedia.org/wikipedia/commons/d/d1/Exercise_band.jpg"},
+    {id:"f74", name:"Therapy Putty", desc:"Stretch, roll, squeeze for calm.", category:"proprioceptive", img:"https://upload.wikimedia.org/wikipedia/commons/f/fc/Therapy_putty.jpg"},
+    {id:"f75", name:"Resistance Ring", desc:"Rollable ring to relieve stress.", category:"proprioceptive", img:"https://upload.wikimedia.org/wikipedia/commons/8/86/Fidget_ring.jpg"},
+    {id:"f76", name:"Weighted Ball", desc:"Small weighted hand ball for grounding.", category:"proprioceptive", img:"https://upload.wikimedia.org/wikipedia/commons/f/fd/Stress_ball.jpg"},
+    {id:"f77", name:"Hand Roller", desc:"Finger & hand resistance roller.", category:"proprioceptive", img:"https://upload.wikimedia.org/wikipedia/commons/3/31/Textured_roller_toy.jpg"},
+    {id:"f78", name:"Therapy Ring", desc:"Hand resistance ring.", category:"proprioceptive", img:"https://upload.wikimedia.org/wikipedia/commons/8/86/Fidget_ring.jpg"},
+    {id:"f79", name:"Deep Pressure Pad", desc:"Small calming sensory pad.", category:"proprioceptive", img:"https://upload.wikimedia.org/wikipedia/commons/2/23/Weighted_blanket.jpg"},
+    {id:"f80", name:"Grip Trainer", desc:"Hand grip strengthening tool.", category:"proprioceptive", img:"https://upload.wikimedia.org/wikipedia/commons/1/12/Hand_grip_strengthener.jpg"},
+
+    // --- Hand Strength (~10) ---
+    {id:"f81", name:"Stress Ball", desc:"Squishy ball to squeeze and relieve tension.", category:"hand-strength", img:"https://upload.wikimedia.org/wikipedia/commons/9/9f/Stress_ball.jpg"},
+    {id:"f82", name:"Mini Stress Ball Set", desc:"Set of small stress balls.", category:"hand-strength", img:"https://upload.wikimedia.org/wikipedia/commons/9/9f/Stress_ball.jpg"},
+    {id:"f83", name:"Therapy Dough", desc:"Stretch, roll, squeeze for calm.", category:"hand-strength", img:"https://upload.wikimedia.org/wikipedia/commons/f/fc/Therapy_putty.jpg"},
+    {id:"f84", name:"Stress Reliever Ring", desc:"Rollable ring to relieve stress.", category:"hand-strength", img:"https://upload.wikimedia.org/wikipedia/commons/8/86/Fidget_ring.jpg"},
+    {id:"f85", name:"Hand Grip Strengthener", desc:"Exercise hand muscles.", category:"hand-strength", img:"https://upload.wikimedia.org/wikipedia/commons/1/12/Hand_grip_strengthener.jpg"},
+    {id:"f86", name:"Power Grip", desc:"Heavy resistance grip tool.", category:"hand-strength", img:"https://upload.wikimedia.org/wikipedia/commons/1/12/Hand_grip_strengthener.jpg"},
+    {id:"f87", name:"Palm Ball", desc:"Squeeze ball for palm strength.", category:"hand-strength", img:"https://upload.wikimedia.org/wikipedia/commons/f/fd/Stress_ball.jpg"},
+    {id:"f88", name:"Finger Exerciser", desc:"Individual finger resistance.", category:"hand-strength", img:"https://upload.wikimedia.org/wikipedia/commons/1/12/Hand_grip_strengthener.jpg"},
+    {id:"f89", name:"Therapy Grip", desc:"For hand rehab & strengthening.", category:"hand-strength", img:"https://upload.wikimedia.org/wikipedia/commons/f/fc/Therapy_putty.jpg"},
+    {id:"f90", name:"Grip Ball", desc:"Durable squeeze ball.", category:"hand-strength", img:"https://upload.wikimedia.org/wikipedia/commons/9/9f/Stress_ball.jpg"},
+
+    // --- Visual-Fidget (~10) ---
+    {id:"f91", name:"Rainbow Rollers", desc:"Rolling cylinder with colorful beads.", category:"visual-fidget", img:"https://upload.wikimedia.org/wikipedia/commons/0/0e/Rainbow_roller_toy.jpg"},
+    {id:"f92", name:"Magnetic Balls", desc:"Arrange magnetic spheres for focus.", category:"visual-fidget", img:"https://upload.wikimedia.org/wikipedia/commons/7/7c/Magnet_Buckyballs.jpg"},
+    {id:"f93", name:"Rainbow Spiral", desc:"Visual twisting fidget.", category:"visual-fidget", img:"https://upload.wikimedia.org/wikipedia/commons/9/91/Plastic_slinky.jpg"},
+    {id:"f94", name:"Puzzle Ball", desc:"Manipulate ball with puzzle pieces.", category:"visual-fidget", img:"https://upload.wikimedia.org/wikipedia/commons/b/bb/Perplexus_puzzle_ball.jpg"},
+    {id:"f95", name:"Puzzle Cube", desc:"Twist to solve puzzle.", category:"visual-fidget", img:"https://upload.wikimedia.org/wikipedia/commons/a/a6/Rubik%27s_Cube_scrambled.jpg"},
+    {id:"f96", name:"LED Spin Ball", desc:"Glow in motion ball.", category:"visual-fidget", img:"https://upload.wikimedia.org/wikipedia/commons/5/5c/LED_ball_toy.jpg"},
+    {id:"f97", name:"Glow Fidget Cube", desc:"Buttons and lights for visual feedback.", category:"visual-fidget", img:"https://upload.wikimedia.org/wikipedia/commons/2/24/Fidget_cube_toy.jpg"},
+    {id:"f98", name:"Rolling Ball Maze", desc:"Manipulate ball through maze.", category:"visual-fidget", img:"https://upload.wikimedia.org/wikipedia/commons/2/28/Labyrinth_maze_toy.jpg"},
+    {id:"f99", name:"Kaleidoscope Tube", desc:"Visual spinning patterns.", category:"visual-fidget", img:"https://upload.wikimedia.org/wikipedia/commons/8/8f/Kaleidoscope_toy.jpg"},
+    {id:"f100", name:"Rainbow Spinner", desc:"Twist and spin with colors.", category:"visual-fidget", img:"https://upload.wikimedia.org/wikipedia/commons/0/0f/Rainbow_spinner.jpg"},
+
+    // --- Extra (to reach ~120) ---
+    {id:"f101", name:"Button Flip", desc:"Flip buttons for small fidgeting.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/b/b5/Ballpoint_pen_button.jpg"},
+    {id:"f102", name:"Mini Zen Marble", desc:"Small marble to roll and focus.", category:"visual", img:"https://upload.wikimedia.org/wikipedia/commons/b/bb/Perplexus_puzzle_ball.jpg"},
+    {id:"f103", name:"Clip Fidget", desc:"Clip-on fidget accessory.", category:"chewable", img:"https://upload.wikimedia.org/wikipedia/commons/1/14/Fidget_keychain.jpg"},
+    {id:"f104", name:"Pocket Putty", desc:"Small putty for pockets.", category:"hand-strength", img:"https://upload.wikimedia.org/wikipedia/commons/f/fc/Therapy_putty.jpg"},
+    {id:"f105", name:"Glow Ring", desc:"Light-up ring fidget.", category:"visual-fidget", img:"https://upload.wikimedia.org/wikipedia/commons/5/5c/LED_ball_toy.jpg"},
+    {id:"f106", name:"Suction Pop", desc:"Suction cup popping toy.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/2/24/Suction_toys.jpg"},
+    {id:"f107", name:"Mini Kaleidoscope", desc:"Hand kaleidoscope.", category:"visual", img:"https://upload.wikimedia.org/wikipedia/commons/8/8f/Kaleidoscope_toy.jpg"},
+    {id:"f108", name:"Bead Slider", desc:"Slide beads for calm.", category:"visual-fidget", img:"https://upload.wikimedia.org/wikipedia/commons/0/0e/Rainbow_roller_toy.jpg"},
+    {id:"f109", name:"Clamp Fidget", desc:"Squeeze clamp for stress relief.", category:"hand-strength", img:"https://upload.wikimedia.org/wikipedia/commons/1/12/Hand_grip_strengthener.jpg"},
+    {id:"f110", name:"Mini Rain Stick", desc:"Tiny rain stick for sound.", category:"auditory", img:"https://upload.wikimedia.org/wikipedia/commons/5/57/Rainstick.jpg"},
+    {id:"f111", name:"String Pull", desc:"Pull string fidget.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/7/7c/Stretch_string_toy.jpg"},
+    {id:"f112", name:"Click Wheel", desc:"Wheel that clicks as it turns.", category:"auditory", img:"https://upload.wikimedia.org/wikipedia/commons/b/b5/Ballpoint_pen_button.jpg"},
+    {id:"f113", name:"Pocket Spinner Key", desc:"Keyring spinner.", category:"motion", img:"https://upload.wikimedia.org/wikipedia/commons/6/6a/Fidget_spinner_2017.jpg"},
+    {id:"f114", name:"Mini Slinky", desc:"Tiny metal slinky.", category:"visual", img:"https://upload.wikimedia.org/wikipedia/commons/9/91/Plastic_slinky.jpg"},
+    {id:"f115", name:"Bead Chain", desc:"Chain of beads to fidget.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/0/0e/Rainbow_roller_toy.jpg"},
+    {id:"f116", name:"Soft Rattle", desc:"Soft rattle for gentle sound.", category:"auditory", img:"https://upload.wikimedia.org/wikipedia/commons/3/33/Wind_chimes_toy.jpg"},
+    {id:"f117", name:"Mini Balance Ball", desc:"Tiny ball for balance play.", category:"motion", img:"https://upload.wikimedia.org/wikipedia/commons/f/fd/Stress_ball.jpg"},
+    {id:"f118", name:"Tiny Maze", desc:"Mini pocket maze.", category:"visual-fidget", img:"https://upload.wikimedia.org/wikipedia/commons/2/28/Labyrinth_maze_toy.jpg"},
+    {id:"f119", name:"Pocket Putty Duo", desc:"Two small putties.", category:"hand-strength", img:"https://upload.wikimedia.org/wikipedia/commons/f/fc/Therapy_putty.jpg"},
+    {id:"f120", name:"Fidget Stick", desc:"Small stick to flip and twirl.", category:"tactile", img:"https://upload.wikimedia.org/wikipedia/commons/d/d0/Spinning_disc_toy.jpg"}
+  ];
+
+  const grid = document.getElementById("fidgetGrid");
+  const searchEl = document.getElementById("search");
+  const selectedPanel = document.getElementById("selectedPanel");
+  const toggleFavoritesBtn = document.getElementById("toggleFavorites");
+  let activeCategory = "all";
+  let showFavoritesOnly = false;
+  let favorites = JSON.parse(localStorage.getItem("favorites") || "[]");
+
+  function saveFavorites(){localStorage.setItem("favorites", JSON.stringify(favorites));}
+
+  function toggleFavorite(id){
+    if(favorites.includes(id)){
+      favorites = favorites.filter(f=>f!==id);
+    } else {
+      favorites.push(id);
+    }
+    saveFavorites();
+    filterGrid();
+  }
+
+  function renderGrid(list){
+    grid.innerHTML = "";
+    if(list.length===0){
+      grid.innerHTML = "<p style='grid-column:1/-1;text-align:center;color:#777;'>No fidgets found.</p>";
+      return;
+    }
+    list.forEach(item=>{
+      const card = document.createElement("div");
+      card.className="card";
+      const faved = favorites.includes(item.id) ? "faved" : "";
+      card.innerHTML = `
+        <img src="${item.img}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/64?text=No+Img'">
+        <div style="flex:1">
+          <h3>${item.name}</h3>
+          <p>${item.desc}</p>
+          <button class="favorite-btn ${faved}" data-id="${item.id}">${faved ? "❤️" : "🤍"}</button>
+        </div>
+      `;
+      card.querySelector(".favorite-btn").addEventListener("click",(e)=>{e.stopPropagation();toggleFavorite(item.id);});
+      card.addEventListener("click",()=>{selectedPanel.innerHTML=`<strong>${item.name}</strong><p>${item.desc}</p>`;});
+      grid.appendChild(card);
+    });
+  }
+
+  function filterGrid(){
+    const term = searchEl.value.toLowerCase();
+    let list = fidgets.filter(f=>{
+      const matchesSearch=f.name.toLowerCase().includes(term)||f.desc.toLowerCase().includes(term);
+      const matchesCategory=activeCategory==="all"||f.category===activeCategory;
+      return matchesSearch&&matchesCategory;
+    });
+    if(showFavoritesOnly){
+      list = list.filter(f=>favorites.includes(f.id));
+    }
+    renderGrid(list);
+  }
+
+  searchEl.addEventListener("input", filterGrid);
+  document.querySelectorAll(".cat-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      document.querySelectorAll(".cat-btn").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCategory=btn.dataset.category;
+      filterGrid();
+    });
+  });
+
+  toggleFavoritesBtn.addEventListener("click",()=>{
+    showFavoritesOnly = !showFavoritesOnly;
+    toggleFavoritesBtn.classList.toggle("active", showFavoritesOnly);
+    toggleFavoritesBtn.textContent = showFavoritesOnly ? "💖 Showing Favorites" : "❤️ Show Favorites Only";
+    filterGrid();
+  });
+
+  filterGrid();
+</script>
+</body>
+</html>
